@@ -41,6 +41,38 @@
       name="plonetheme.kaerumy-hiddenprofiles"
       />
 
+  <!-- TinyMCE "insert image" dialog: offer the sizes from the Image
+       Handling Settings (plone.allowed_sizes) instead of the stock
+       plone.picture_variants record. The patterns settings adapter is
+       shadowed under the same names for the theme browser layer; the
+       output filter runs before the stock picture_variants filter so
+       images inserted with allowed-size variants are converted too. -->
+  <adapter
+      factory=".settings.PatternSettingsAdapter"
+      provides="plone.base.interfaces.IPatternsSettings"
+      for="*
+           plonetheme.kaerumy.interfaces.IPlonethemeKaerumyLayer
+           *"
+      name="pattern_settings"
+      />
+
+  <adapter
+      factory=".settings.PatternSettingsAdapter"
+      provides="plone.base.interfaces.IPatternsSettings"
+      for="*
+           plonetheme.kaerumy.interfaces.IPlonethemeKaerumyLayer
+           *"
+      name="plone_settings"
+      />
+
+  <adapter
+      factory=".filters.AllowedSizesPictureVariantsFilter"
+      provides="plone.outputfilters.interfaces.IFilter"
+      for="*
+           plonetheme.kaerumy.interfaces.IPlonethemeKaerumyLayer"
+      name="picture_variants_allowed_sizes"
+      />
+
   <!-- -*- extra stuff goes here -*- -->
 
   <plone:static

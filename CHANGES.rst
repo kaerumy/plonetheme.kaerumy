@@ -5,6 +5,19 @@ Changelog
 1.0a1 (unreleased)
 ------------------
 
+- Make the TinyMCE "insert image" dialog's Size options match the
+  allowed sizes from the Image Handling Settings
+  (``plone.allowed_sizes``, /@@imaging-controlpanel) instead of the
+  stock ``plone.picture_variants`` record (fixed Large/Medium/Small).
+  A ``IPatternsSettings`` adapter (theme browser layer, same
+  ``pattern_settings``/``plone_settings`` names) derives one picture
+  variant per allowed size, each offering that size and the smaller
+  ones in its srcset; a ``plone.outputfilters`` IFilter (runs before
+  the stock ``picture_variants`` filter) converts inserted images
+  accordingly, and still understands the stock variants for existing
+  content.
+  [kaerumy]
+
 - Remove the duplicated RSS feed (document actions) link: Plone 6's
   #content article already contains the below-content viewlets in its
   own footer, so the extra ``#viewlet-below-content`` copy in the theme's
