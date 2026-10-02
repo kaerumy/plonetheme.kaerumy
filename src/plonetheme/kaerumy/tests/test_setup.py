@@ -66,3 +66,11 @@ class TestUninstall(unittest.TestCase):
         from plonetheme.kaerumy.interfaces import IPlonethemeKaerumyLayer
 
         self.assertNotIn(IPlonethemeKaerumyLayer, utils.registered_layers())
+
+    def test_picture_variants_record_removed(self):
+        """Test that the plone.picture_variants record is removed."""
+        from plone.registry.interfaces import IRegistry
+        from zope.component import getUtility
+
+        registry = getUtility(IRegistry)
+        self.assertNotIn("plone.picture_variants", registry)

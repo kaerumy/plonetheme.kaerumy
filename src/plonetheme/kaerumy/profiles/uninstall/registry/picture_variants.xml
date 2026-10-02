@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <record
+      name="plone.picture_variants"
+      remove="true"
+  />
+</registry>

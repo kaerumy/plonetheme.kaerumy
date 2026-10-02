@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <!--
+    TinyMCE "insert image" dialog size options.
+
+    Both the dialog (the TinyMCE "pictureVariants" config comes from this
+    record via the stock IPatternsSettings adapter) and the stock
+    plone.outputfilters "picture_variants" filter (which converts the
+    inserted images into <picture> tags) read this same record, so it is
+    the single knob for the editor's size list. One variant per site
+    image size: the chosen size is the maximum rendered width, and the
+    <source> srcset is auto-completed from plone.allowed_sizes by
+    plone.namedfile.Img2PictureTag (scales without a width are skipped).
+
+    If the allowed sizes in the Image Handling Settings
+    (/@@imaging-controlpanel) change, keep this list in sync.
+  -->
+  <record
+      name="plone.picture_variants"
+      interface="plone.base.interfaces.controlpanel.IImagingSchema"
+      field="picture_variants"
+  >
+    <value>{
+  "4k": {"title": "4k (2160px)", "sourceset": [{"scale": "4k"}]},
+  "huge": {"title": "Huge (1600px)", "sourceset": [{"scale": "huge"}]},
+  "great": {"title": "Great (1200px)", "sourceset": [{"scale": "great"}]},
+  "larger": {"title": "Larger (1000px)", "sourceset": [{"scale": "larger"}]},
+  "large": {"title": "Large (768px)", "sourceset": [{"scale": "large"}]},
+  "teaser": {"title": "Teaser (600px)", "sourceset": [{"scale": "teaser"}]},
+  "preview": {"title": "Preview (400px)", "sourceset": [{"scale": "preview"}]},
+  "mini": {"title": "Mini (200px)", "sourceset": [{"scale": "mini"}]},
+  "thumb": {"title": "Thumb (128px)", "sourceset": [{"scale": "thumb"}]}
+}</value>
+  </record>
+</registry>

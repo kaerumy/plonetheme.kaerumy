@@ -6,16 +6,16 @@ Changelog
 ------------------
 
 - Make the TinyMCE "insert image" dialog's Size options match the
-  allowed sizes from the Image Handling Settings
-  (``plone.allowed_sizes``, /@@imaging-controlpanel) instead of the
-  stock ``plone.picture_variants`` record (fixed Large/Medium/Small).
-  A ``IPatternsSettings`` adapter (theme browser layer, same
-  ``pattern_settings``/``plone_settings`` names) derives one picture
-  variant per allowed size, each offering that size and the smaller
-  ones in its srcset; a ``plone.outputfilters`` IFilter (runs before
-  the stock ``picture_variants`` filter) converts inserted images
-  accordingly, and still understands the stock variants for existing
-  content.
+  image sizes of this site instead of the stock
+  ``plone.picture_variants`` record (fixed Large/Medium/Small). Both
+  the dialog and the stock ``plone.outputfilters`` picture_variants
+  filter read that same record, so it is set from the default profile
+  (profiles/default/registry/picture_variants.xml) with one variant
+  per image size; the chosen size acts as the maximum rendered width
+  and the ``<source>`` srcset is auto-completed from
+  ``plone.allowed_sizes`` (Image Handling Settings,
+  /@@imaging-controlpanel) by plone.namedfile. Kept in sync with the
+  allowed sizes, which are only changed rarely.
   [kaerumy]
 
 - Remove the duplicated RSS feed (document actions) link: Plone 6's
