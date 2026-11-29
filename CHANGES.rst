@@ -5,6 +5,21 @@ Changelog
 1.0a1 (unreleased)
 ------------------
 
+- Fix image captions in note bodies double-escaping their quotes: the
+  stock ``plone.outputfilters`` caption template rendered the caption
+  with ``tal:content`` (text mode) although the filter had already
+  escaped it with ``html_quote()``, so a ``&quot;`` (a quote in the
+  stored ``data-captiontext`` attribute) showed up in the caption as
+  literal ``&quot;`` text (``&amp;quot;`` in the HTML source) and line
+  breaks as literal ``<br />`` text. Add a JABOT override that renders
+  the caption with ``structure`` instead
+  (``browser/overrides/plone.outputfilters.browser.captioned_image.pt``):
+  safe, because ``html_quote()`` escapes all user content and the only
+  remaining markup is the deliberate ``<br />`` inserted by
+  ``newline_to_br()``. The fix is at render time, so existing notes are
+  healed without a data migration.
+  [kaerumy]
+
 - Make the TinyMCE "insert image" dialog's Size options match the
   image sizes of this site instead of the stock
   ``plone.picture_variants`` record (fixed Large/Medium/Small). Both

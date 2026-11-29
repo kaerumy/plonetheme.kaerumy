@@ -1,0 +1,19 @@
+<!-- JABOT override for plone.outputfilters browser/captioned_image.pt.
+
+The stock template renders the caption with tal:content (text mode), which
+escapes the value a second time: the filter already escaped it with
+html_quote(), so captions containing &quot; (quotes in the stored
+data-captiontext attribute) end up double-escaped as &amp;quot; and
+visitors see the literal entity text. The caption is safe to render as
+markup: html_quote() has escaped every <, >, &, " and ' in the text, and
+the only remaining markup is the <br /> inserted by newline_to_br() for
+line breaks in the caption.
+-->
+<figure tal:attributes="
+          class options/class;
+        ">
+  <picture tal:replace="structure options/tag"></picture>
+  <figcaption class="image-caption"
+              tal:content="structure options/caption|nothing"
+  ></figcaption>
+</figure>
