@@ -228,6 +228,27 @@ html body#visual-portal-wrapper.frontend.icons-on.portaltype-collection.section-
   color: rgb(117, 117, 117);
 }
 
+/* Full-screen image zoom (Plone 6 "plone-fullscreen" bundle): clicking a
+   zoomable figure opens it via the Fullscreen API and Plone styles the
+   caption with `.zoomable:fullscreen figcaption` -- white text on a bar
+   that is only 37.7% opaque black over the image. That selector has a
+   lower specificity (0,2,1) than `#content figure figcaption` above
+   (1,0,2), so the ID-scoped grey wins: mid-grey text (luminance 0.178)
+   on a translucent bar. Measured on the live zoom: ~2.6:1 over bright
+   image areas and ~1:1 over mid-tones (where the bar's background
+   crosses the text's own luminance and the text is invisible) -- far
+   below WCAG AA (4.5:1).
+   Re-assert white text with an almost opaque black bar; the selector
+   (1,2,2) beats both rules regardless of load order. The bar opacity
+   0.9 is the minimum that still guarantees AA (needs >= 0.82) and hits
+   AAA (needs >= 0.9) even over a pure white image: the composite
+   background luminance is then <= 0.1, giving white text a contrast of
+   >= 1.05/0.15 = 7:1 (measured 7.66:1 on a real photo). */
+#content figure.zoomable:fullscreen figcaption {
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.9);
+}
+
 /* Collection full-view item titles: P5 rendered them as h2.headline a,
    which the P5 custom.css styled with the sohne stack, 48px, no
    underline. P6 renders them as h1 > a.summary.url (the summary view
