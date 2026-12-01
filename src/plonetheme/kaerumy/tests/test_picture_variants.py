@@ -10,13 +10,17 @@ profiles/default/registry/picture_variants.xml).
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.base.interfaces import IPatternsSettings
+from plone.base.interfaces.controlpanel import IImagingSchema
 from plone.outputfilters.filters.picture_variants import PictureVariantsFilter
 from plone.registry.interfaces import IRegistry
+from plonetheme.kaerumy import picture_variants
 from plonetheme.kaerumy.testing import (  # noqa: E501
     PLONETHEME_KAERUMY_INTEGRATION_TESTING,
 )
 from zope.component import getMultiAdapter
 from zope.component import getUtility
+from zope.event import notify
+from zope.traversing.interfaces import BeforeTraverseEvent
 
 import unittest
 
@@ -48,6 +52,28 @@ EXPECTED_KEYS = [
     "mini",
     "thumb",
 ]
+
+
+class _RegistryStub:
+    """Mimics the plone.registry API surface the guard uses
+    (``get``, ``records.__contains__`` and ``__setitem__``)."""
+
+    def __init__(self, mapping):
+        self.mapping = mapping
+        self.records = self
+
+    def get(self, name, default=None):
+        return self.mapping.get(name, default)
+
+    def __contains__(self, name):
+        return name in self.mapping
+
+    def __setitem__(self, name, value):
+        if name not in self.mapping:
+            # like the real registry: you cannot set a value for a
+            # record that is not registered
+            raise KeyError(name)
+        self.mapping[name] = value
 
 
 class TestPictureVariantsRecord(unittest.TestCase):
@@ -95,3 +121,71 @@ class TestPictureVariantsRecord(unittest.TestCase):
         self.assertIn("/kaeru/notes/some-note/@@images/image/4k 2160w", result)
         self.assertIn("/kaeru/notes/some-note/@@images/image/preview 400w", result)
         self.assertIn("/kaeru/notes/some-note/@@images/image/thumb 128w", result)
+
+    # The record is owned by the core IImagingSchema interface, so a
+    # core profile import re-imports it with the schema default
+    # (stock Large/Medium/Small) and silently reverts the editor's
+    # size list.  The guard in picture_variants.py restores the
+    # theme's value on traversal.
+
+    def _restore_record(self):
+        original = self.registry.get("plone.picture_variants")
+        self.addCleanup(
+            self.registry.__setitem__, "plone.picture_variants", original)
+
+    def _clobber_with_stock_default(self):
+        self.registry["plone.picture_variants"] = IImagingSchema[
+            "picture_variants"].default
+
+    def test_guard_restores_stock_default(self):
+        self._restore_record()
+        self._clobber_with_stock_default()
+        picture_variants.guard_picture_variants(
+            self.portal, BeforeTraverseEvent(self.portal, self.request))
+        self.assertEqual(
+            list(self.registry["plone.picture_variants"]), EXPECTED_KEYS)
+
+    def test_guard_restores_missing_record(self):
+        # The record only "is missing" if it was never registered;
+        # exercise that branch with a stub registry (the guard must
+        # neither raise nor fabricate a registration).
+        original = picture_variants.getUtility
+        stub = _RegistryStub({})
+        picture_variants.getUtility = lambda interface: stub
+        self.addCleanup(setattr, picture_variants, "getUtility", original)
+        picture_variants.guard_picture_variants(
+            self.portal, BeforeTraverseEvent(self.portal, self.request))
+        self.assertEqual(stub.mapping, {})
+
+    def test_guard_restores_none_value(self):
+        # Registered but explicitly empty: restore as well.
+        self._restore_record()
+        self.registry["plone.picture_variants"] = None
+        picture_variants.guard_picture_variants(
+            self.portal, BeforeTraverseEvent(self.portal, self.request))
+        self.assertEqual(
+            list(self.registry["plone.picture_variants"]), EXPECTED_KEYS)
+
+    def test_guard_leaves_custom_value_alone(self):
+        # A deliberately customised value must not be reverted.
+        self._restore_record()
+        custom = {
+            "custom": {
+                "title": "Custom",
+                "sourceset": [{"scale": "large"}],
+            },
+        }
+        self.registry["plone.picture_variants"] = custom
+        picture_variants.guard_picture_variants(
+            self.portal, BeforeTraverseEvent(self.portal, self.request))
+        self.assertEqual(self.registry["plone.picture_variants"], custom)
+
+    def test_guard_subscriber_is_registered(self):
+        # The guard is registered for IBeforeTraverseEvent in
+        # configure.zcml; firing the event (as traversal does) must
+        # run it.
+        self._restore_record()
+        self._clobber_with_stock_default()
+        notify(BeforeTraverseEvent(self.portal, self.request))
+        self.assertEqual(
+            list(self.registry["plone.picture_variants"]), EXPECTED_KEYS)

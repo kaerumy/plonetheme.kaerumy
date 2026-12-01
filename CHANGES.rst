@@ -5,6 +5,20 @@ Changelog
 1.0a1 (unreleased)
 ------------------
 
+- Guard the ``plone.picture_variants`` registry record against core
+  profile imports: the record (which the default profile sets to the
+  site's image sizes for the TinyMCE "insert image" dialog and the
+  picture_variants output filter) belongs to the core IImagingSchema
+  interface, which the core ``plone:dependencies`` profile re-imports
+  with its schema defaults.  A core profile re-import on the site
+  (rebuild, GenericSetup import with the "reapply" dependency
+  strategy, core upgrade) therefore silently reverted the record and
+  the editor's size list collapsed to the stock Large/Medium/Small.
+  An IBeforeTraverseEvent subscriber (picture_variants.py) now
+  restores the theme's value from the profile file whenever the
+  record is equal to the core default (or explicitly None); a
+  customised value is left alone.
+
 - Fix image captions in note bodies double-escaping their quotes: the
   stock ``plone.outputfilters`` caption template rendered the caption
   with ``tal:content`` (text mode) although the filter had already

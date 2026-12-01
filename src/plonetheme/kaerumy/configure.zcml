@@ -43,6 +43,16 @@
 
   <!-- -*- extra stuff goes here -*- -->
 
+  <!-- Restore the theme's plone.picture_variants record if a core
+       profile import reverted it to the stock default (see
+       picture_variants.py).  Fires on every site publish, exactly
+       like plone.browserlayer's mark_layer subscriber. -->
+  <subscriber
+      for="Products.CMFCore.interfaces.ISiteRoot
+           zope.traversing.interfaces.IBeforeTraverseEvent"
+      handler=".picture_variants.guard_picture_variants"
+      />
+
   <plone:static
       directory="theme"
       type="theme"
